@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://bradleyminnich.com/sitemap.xml

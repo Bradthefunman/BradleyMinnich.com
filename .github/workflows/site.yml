@@ -1,0 +1,64 @@
+name: Build and publish website
+on:
+  push:
+    branches: [main, "site/**"]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "27 10 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Restore last-known video catalog
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: content/videos.json
+          key: youtube-catalog-${{ github.run_id }}
+          restore-keys: youtube-catalog-
+      - name: Sync official YouTube data
+        env:
+          YOUTUBE_API_KEY: ${{ github.event_name != 'pull_request' && secrets.YOUTUBE_API_KEY || '' }}
+        run: python3 scripts/sync-youtube.py
+      - name: Validate source and generated website
+        run: |
+          npm run check
+          npm test
+      - name: Save last-known video catalog
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: content/videos.json
+          key: youtube-catalog-${{ github.run_id }}
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _site
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
