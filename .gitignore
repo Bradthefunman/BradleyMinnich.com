@@ -1,0 +1,10 @@
+node_modules/
+_site/
+.env
+.env.*
+!.env.example
+__pycache__/
+.cache/
+
+# Generated YouTube metadata stays in expiring Actions cache, never repository history.
+content/videos.json

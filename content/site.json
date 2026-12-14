@@ -1,0 +1,119 @@
+{
+  "name": "Bradley Minnich",
+  "alias": "Brad the Fun Man",
+  "url": "https://bradleyminnich.com",
+  "description": "The official home of Bradley Minnich, also known as Brad the Fun Man. Watch the latest videos, find official merch, and explore partnerships and projects.",
+  "intro": "Creator, entrepreneur, and the guy behind ‘Soooo closeeee.’ Watch my latest videos, grab some merch, and see what else I’m working on.",
+  "portrait": "/assets/media/bradley-portrait.webp",
+  "portraitAlt": "Bradley Minnich smiling, from his official Instagram.",
+  "photoSource": "https://www.instagram.com/p/Df00lzBgMlf/?img_index=2",
+  "youtubeChannelId": "UC_NRDckd5kGhQE586q6jJTQ",
+  "socials": [
+    {
+      "name": "TikTok",
+      "handle": "@bradthefunman",
+      "url": "https://www.tiktok.com/@bradthefunman",
+      "icon": "tiktok"
+    },
+    {
+      "name": "YouTube",
+      "handle": "@bradthefunman",
+      "url": "https://www.youtube.com/@bradthefunman",
+      "icon": "youtube"
+    },
+    {
+      "name": "Instagram",
+      "handle": "@bradleyminnich",
+      "url": "https://www.instagram.com/bradleyminnich/",
+      "icon": "instagram"
+    }
+  ],
+  "commerce": {
+    "provider": "Fourthwall",
+    "url": "https://bradthefunman-shop.fourthwall.com/",
+    "status": "password-protected",
+    "verifiedAt": "2026-12-14",
+    "products": []
+  },
+  "contact": {
+    "publicEmail": "collabwithbradley@gmail.com",
+    "endpoint": "",
+    "turnstileSiteKey": ""
+  },
+  "analytics": {
+    "plausibleDomain": ""
+  },
+  "audienceStats": [
+    {
+      "label": "Instagram followers",
+      "value": "164K",
+      "verifiedAt": "2026-12-14",
+      "source": "https://www.instagram.com/bradleyminnich/"
+    }
+  ],
+  "featuredVideoIds": ["J_itwMIkLEI"],
+  "videoOverrides": {},
+  "offers": [],
+  "partnerships": [],
+  "initiatives": [],
+  "press": [],
+  "projects": [
+    {
+      "title": "New Hampshire land & development",
+      "location": "New Hampshire",
+      "status": "Ongoing work",
+      "description": "My real estate work focuses on land and development in New Hampshire. Public updates will be shared here as projects progress."
+    }
+  ],
+  "bioLinks": [
+    {
+      "label": "Instagram",
+      "description": "The everyday moments & the latest Reels",
+      "url": "https://www.instagram.com/bradleyminnich/",
+      "icon": "instagram",
+      "visible": true
+    },
+    {
+      "label": "TikTok",
+      "description": "Brad the Fun Man",
+      "url": "https://www.tiktok.com/@bradthefunman",
+      "icon": "tiktok",
+      "visible": true
+    },
+    {
+      "label": "YouTube",
+      "description": "Trick shots, challenges & everything between",
+      "url": "https://www.youtube.com/@bradthefunman",
+      "icon": "youtube",
+      "visible": true
+    },
+    {
+      "label": "Official merch",
+      "description": "Drop updates & the official shop",
+      "url": "/shop/",
+      "icon": "bag",
+      "visible": true
+    },
+    {
+      "label": "Latest video",
+      "description": "See what I’m up to",
+      "url": "/watch/",
+      "icon": "play",
+      "visible": true
+    },
+    {
+      "label": "Work With Me",
+      "description": "Brands, collaborations & good ideas",
+      "url": "/partnerships/",
+      "icon": "handshake",
+      "visible": true
+    },
+    {
+      "label": "Official website",
+      "description": "Everything in one place",
+      "url": "/",
+      "icon": "home",
+      "visible": true
+    }
+  ]
+}

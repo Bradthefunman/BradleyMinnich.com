@@ -1,191 +1,211 @@
 (() => {
-  const data = window.siteData || {};
-  const site = data.site || {};
-  const escapeHtml = (value = "") =>
-    String(value).replace(/[&<>"']/g, (character) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[character]);
-
-  document.querySelectorAll("[data-year]").forEach((element) => {
-    element.textContent = new Date().getFullYear();
-  });
-
-  const menuButton = document.querySelector("[data-menu-toggle]");
-  const menu = document.querySelector("[data-site-menu]");
-  if (menuButton && menu) {
-    menuButton.addEventListener("click", () => {
-      const isOpen = menu.classList.toggle("is-open");
-      menuButton.setAttribute("aria-expanded", String(isOpen));
-      document.body.classList.toggle("menu-open", isOpen);
-    });
-    menu.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        menu.classList.remove("is-open");
-        menuButton.setAttribute("aria-expanded", "false");
-        document.body.classList.remove("menu-open");
-      });
-    });
-  }
-
-  document.querySelectorAll("[data-social-links]").forEach((container) => {
-    container.innerHTML = (data.socialLinks || []).map((link) =>
-      `<a class="social-link" href="${escapeHtml(link.href)}" target="_blank" rel="noreferrer">
-        <span>${escapeHtml(link.label)}</span>
-        <small>${escapeHtml(link.handle)}</small>
-        <span aria-hidden="true">↗</span>
-      </a>`
-    ).join("");
-  });
-
-  document.querySelectorAll("[data-current-projects]").forEach((container) => {
-    container.innerHTML = (data.currentProjects || []).map((project) =>
-      `<article class="current-card current-card-${escapeHtml(project.accent)}">
-        <div class="card-meta"><span>${escapeHtml(project.eyebrow)}</span><span>${escapeHtml(project.status)}</span></div>
-        <h3>${escapeHtml(project.title)}</h3>
-        <p>${escapeHtml(project.summary)}</p>
-        <div class="card-detail">${escapeHtml(project.detail)}</div>
-      </article>`
-    ).join("");
-  });
-
-  const projectList = document.querySelector("[data-project-list]");
-  const filterButtons = document.querySelectorAll("[data-project-filter]");
-  const renderProjects = (filter = "All") => {
-    if (!projectList) return;
-    const projects = (data.projects || []).filter((project) => filter === "All" || project.tags.includes(filter));
-    projectList.innerHTML = projects.map((project) =>
-      `<article class="project-card project-card-${escapeHtml(project.accent)}">
-        <div class="card-meta"><span>${escapeHtml(project.category)}</span><span>${escapeHtml(project.status)}</span></div>
-        <div class="project-card-content">
-          <h3>${escapeHtml(project.title)}</h3>
-          <p class="project-role">${escapeHtml(project.role)}</p>
-          <p>${escapeHtml(project.summary)}</p>
-          <p class="project-detail">${escapeHtml(project.detail)}</p>
-          <ul>${(project.highlights || []).map((highlight) => `<li>${escapeHtml(highlight)}</li>`).join("")}</ul>
-        </div>
-      </article>`
-    ).join("");
+  "use strict";
+  const config = window.siteData || {};
+  const menu = document.querySelector(".menu-toggle");
+  const nav = document.querySelector("#navigation");
+  const closeMenu = () => {
+    nav?.classList.remove("is-open");
+    menu?.setAttribute("aria-expanded", "false");
+    menu?.setAttribute("aria-label", "Open navigation");
   };
-  if (projectList) {
-    renderProjects();
-    filterButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        filterButtons.forEach((item) => {
-          item.classList.toggle("is-active", item === button);
-          item.setAttribute("aria-pressed", String(item === button));
-        });
-        renderProjects(button.dataset.projectFilter || "All");
-      });
-    });
-  }
-
-  document.querySelectorAll("[data-career-list]").forEach((container) => {
-    container.innerHTML = (data.career || []).map((item) =>
-      `<article class="timeline-item">
-        <div class="timeline-period">${escapeHtml(item.period)}</div>
-        <div><h3>${escapeHtml(item.title)}</h3><p class="timeline-role">${escapeHtml(item.role)}</p><p>${escapeHtml(item.summary)}</p></div>
-      </article>`
-    ).join("");
+  menu?.addEventListener("click", () => {
+    const open = menu.getAttribute("aria-expanded") !== "true";
+    menu.setAttribute("aria-expanded", String(open));
+    menu.setAttribute(
+      "aria-label",
+      open ? "Close navigation" : "Open navigation",
+    );
+    nav.classList.toggle("is-open", open);
   });
-
-  document.querySelectorAll("[data-expertise]").forEach((container) => {
-    container.innerHTML = (data.expertise || []).map((item) => `<span class="tag">${escapeHtml(item)}</span>`).join("");
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      menu?.getAttribute("aria-expanded") === "true"
+    ) {
+      closeMenu();
+      menu.focus();
+    }
   });
-
-  document.querySelectorAll("[data-collaboration-types]").forEach((container) => {
-    container.innerHTML = (data.collaborationTypes || []).map((item, index) =>
-      `<article class="numbered-card"><span>0${index + 1}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p></article>`
-    ).join("");
-  });
-
-  document.querySelectorAll("[data-sponsor-formats]").forEach((container) => {
-    container.innerHTML = (data.sponsorFormats || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-  });
-
-  document.querySelectorAll("[data-sponsor-slot]").forEach((slot) => {
-    const activeAd = (data.adSlots || []).find((ad) => ad.active && ad.placement === slot.dataset.sponsorSlot);
-    if (!activeAd) return;
-    slot.hidden = false;
-    slot.innerHTML = `<a href="${escapeHtml(activeAd.destinationUrl)}" target="_blank" rel="sponsored noreferrer">
-      <span class="sponsor-label">Sponsored partner</span>
-      <strong>${escapeHtml(activeAd.advertiser)}</strong>
-      <span>${escapeHtml(activeAd.altText)}</span>
-    </a>`;
-  });
-
-  const configureAnalytics = () => {
-    if (!site.plausibleDomain || document.querySelector("[data-plausible]")) return;
+  document
+    .querySelectorAll("[data-year]")
+    .forEach((el) => (el.textContent = new Date().getFullYear()));
+  const canTrack =
+    config.analytics?.plausibleDomain && navigator.doNotTrack !== "1";
+  if (canTrack) {
     const script = document.createElement("script");
     script.defer = true;
-    script.dataset.domain = site.plausibleDomain;
+    script.dataset.domain = config.analytics.plausibleDomain;
     script.src = "https://plausible.io/js/script.js";
-    script.dataset.plausible = "true";
-    document.head.appendChild(script);
+    document.head.append(script);
+  }
+  const track = (name) => {
+    if (canTrack && typeof window.plausible === "function")
+      window.plausible(name);
   };
-  configureAnalytics();
-
-  const setupTurnstile = () => {
-    if (!site.turnstileSiteKey || !document.querySelector("[data-turnstile]")) return;
-    const script = document.createElement("script");
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    script.async = true;
-    script.onload = () => {
-      document.querySelectorAll("[data-turnstile]").forEach((container) => {
-        container._turnstileWidgetId = window.turnstile.render(container, { sitekey: site.turnstileSiteKey });
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-track]");
+    if (link) track(link.dataset.track);
+  });
+  const library = document.querySelector("#video-library");
+  if (library) {
+    const cards = Array.from(library.querySelectorAll("[data-video-card]"));
+    const search = document.querySelector("#video-search");
+    const sort = document.querySelector("#video-sort");
+    const more = document.querySelector("#load-videos");
+    let filter = "all",
+      limit = 12;
+    const render = () => {
+      const query = search.value.trim().toLowerCase();
+      const matches = cards.filter(
+        (card) =>
+          card.dataset.title.includes(query) &&
+          (filter === "all" ||
+            (filter === "featured" && card.dataset.featured === "true") ||
+            filter === card.dataset.format),
+      );
+      matches.sort((a, b) =>
+        sort.value === "popular"
+          ? Number(b.dataset.popularity) - Number(a.dataset.popularity)
+          : Date.parse(b.dataset.published) - Date.parse(a.dataset.published),
+      );
+      cards.forEach((card) => (card.hidden = true));
+      matches.forEach((card, index) => {
+        library.append(card);
+        card.hidden = index >= limit;
       });
+      document.querySelector("#video-count").textContent =
+        matches.length + " matching videos";
+      document.querySelector("#video-empty").hidden = matches.length > 0;
+      more.hidden = matches.length <= limit;
     };
-    document.head.appendChild(script);
-  };
-  setupTurnstile();
-
-  document.querySelectorAll("form[data-contact-form]").forEach((form) => {
-    const submitButton = form.querySelector("button[type=submit]");
-    const status = form.querySelector("[data-form-status]");
+    document.querySelectorAll("[data-filter]").forEach((button) =>
+      button.addEventListener("click", () => {
+        filter = button.dataset.filter;
+        limit = 12;
+        document
+          .querySelectorAll("[data-filter]")
+          .forEach((el) =>
+            el.setAttribute("aria-pressed", String(el === button)),
+          );
+        render();
+      }),
+    );
+    search.addEventListener("input", () => {
+      limit = 12;
+      render();
+    });
+    sort.addEventListener("change", render);
+    more.addEventListener("click", () => {
+      limit += 12;
+      render();
+    });
+    render();
+  }
+  document.querySelectorAll(".load-player").forEach((button) =>
+    button.addEventListener("click", () => {
+      const player = button.closest("[data-video-id]");
+      const id = player.dataset.videoId;
+      if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+      const iframe = document.createElement("iframe");
+      iframe.src =
+        "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1";
+      iframe.title = "YouTube video player";
+      iframe.allow =
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      player.replaceChildren(iframe);
+      track("video-play");
+    }),
+  );
+  document
+    .querySelector("[data-share]")
+    ?.addEventListener("click", async () => {
+      const status = document.querySelector("[data-share-status]");
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: document.title, url: location.href });
+        } else {
+          await navigator.clipboard.writeText(location.href);
+          status.textContent = "Link copied.";
+        }
+      } catch (error) {
+        if (error.name !== "AbortError")
+          status.textContent = "Copy this page’s address to share it.";
+      }
+    });
+  const forms = document.querySelectorAll("[data-contact-form]");
+  if (forms.length && config.contact?.turnstileSiteKey) {
+    window.onTurnstileReady = () =>
+      forms.forEach((form) => {
+        const container = form.querySelector("[data-turnstile]");
+        container.widgetId = window.turnstile.render(container, {
+          sitekey: config.contact.turnstileSiteKey,
+        });
+      });
+    const script = document.createElement("script");
+    script.src =
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileReady&render=explicit";
+    script.async = true;
+    document.head.append(script);
+  }
+  forms.forEach((form) =>
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      const originalLabel = submitButton ? submitButton.textContent : "";
-      if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.textContent = "Sending…";
-      }
-      if (status) {
-        status.className = "form-status";
-        status.textContent = "Sending your note…";
-      }
-      const payload = Object.fromEntries(new FormData(form).entries());
-      const turnstile = form.querySelector("[data-turnstile]");
-      if (turnstile && turnstile._turnstileWidgetId !== undefined && window.turnstile) {
-        payload.turnstileToken = window.turnstile.getResponse(turnstile._turnstileWidgetId);
-      }
+      const button = form.querySelector("[type=submit]");
+      const status = form.querySelector("[data-form-status]");
+      const label = button.textContent;
+      const payload = Object.fromEntries(new FormData(form));
+      form.submissionId ||= crypto.randomUUID();
+      payload.submissionId = form.submissionId;
+      const widget = form.querySelector("[data-turnstile]");
+      if (window.turnstile && widget?.widgetId !== undefined)
+        payload.turnstileToken = window.turnstile.getResponse(widget.widgetId);
+      button.disabled = true;
+      button.textContent = "Sending…";
+      status.textContent = "";
       try {
-        const response = await fetch(form.getAttribute("action") || "/api/contact", {
+        const response = await fetch(form.action, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(payload)
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.message || "The form could not be sent.");
+        const result = await response.json();
+        if (!response.ok || result.delivered !== true)
+          throw new Error(
+            result.message ||
+              "Your inquiry could not be delivered. Please use the email link.",
+          );
         form.reset();
-        if (status) {
-          status.className = "form-status is-success";
-          status.textContent = result.message || "Thanks — your note is on its way.";
-        }
+        form.submissionId = null;
+        status.textContent = result.message;
+        track("inquiry-delivered");
       } catch (error) {
-        if (status) {
-          status.className = "form-status is-error";
-          status.innerHTML = `${escapeHtml(error.message)} You can also email <a href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a> directly.`;
-        }
+        status.textContent =
+          error.message ||
+          "Your inquiry could not be delivered. Please use the email link.";
       } finally {
-        if (submitButton) {
-          submitButton.disabled = false;
-          submitButton.textContent = originalLabel;
-        }
+        button.disabled = false;
+        button.textContent = label;
+        if (window.turnstile && widget?.widgetId !== undefined)
+          window.turnstile.reset(widget.widgetId);
       }
-    });
-  });
+    }),
+  );
+  document.querySelectorAll("[data-product-filter]").forEach((button) =>
+    button.addEventListener("click", () => {
+      document
+        .querySelectorAll("[data-product-filter]")
+        .forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+      document
+        .querySelectorAll("[data-product-category]")
+        .forEach(
+          (card) =>
+            (card.hidden =
+              button.dataset.productFilter !== "all" &&
+              card.dataset.productCategory !== button.dataset.productFilter),
+        );
+    }),
+  );
 })();
